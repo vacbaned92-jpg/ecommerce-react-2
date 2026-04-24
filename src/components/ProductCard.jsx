@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import styles from './ProductCard.module.css';
 
-function ProductCard({ product }) {
-  const { make, model, price, images, isSpecialOffer } = product;
+function ProductCard({ product, cart, setCart }) {
+  const { id, make, model, price, images, isSpecialOffer } = product;
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
-  const [cartQuantity, setCartQuantity] = useState(0);
 
   const nextImage = () => {
     setCurrentImageIndex((prev) => (prev + 1) % images.length);
@@ -17,8 +16,17 @@ function ProductCard({ product }) {
     setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
-  const increaseQuantity = () => setCartQuantity(q => q + 1);
-  const decreaseQuantity = () => setCartQuantity(q => Math.max(0, q - 1));
+  const quantity = cart.get(id) || 0;
+
+  const updateCart = (newQuantity) => {
+    const newCart = new Map(cart);
+    if (newQuantity <= 0) {
+      newCart.delete(id);
+    } else {
+      newCart.set(id, newQuantity);
+    }
+    setCart(newCart);
+  };
 
   const formattedPrice = new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -67,15 +75,28 @@ function ProductCard({ product }) {
         <h3 className={styles.model}>{model}</h3>
         <div className={styles.price}>{formattedPrice}</div>
         <div className={styles.cartSection}>
-          {cartQuantity === 0 ? (
-            <button className={styles.addButton} onClick={increaseQuantity}>
+          {quantity === 0 ? (
+            <button
+              className={styles.addButton}
+              onClick={() => updateCart(1)}
+            >
               Add to Cart
             </button>
           ) : (
             <div className={styles.cartControls}>
-              <button className={styles.cartButton} onClick={decreaseQuantity}>−</button>
-              <span className={styles.cartQuantity}>{cartQuantity} in cart</span>
-              <button className={styles.cartButton} onClick={increaseQuantity}>+</button>
+              <button
+                className={styles.cartButton}
+                onClick={() => updateCart(quantity - 1)}
+              >
+                −
+              </button>
+              <span className={styles.cartQuantity}>{quantity} in cart</span>
+              <button
+                className={styles.cartButton}
+                onClick={() => updateCart(quantity + 1)}
+              >
+                +
+              </button>
             </div>
           )}
         </div>
