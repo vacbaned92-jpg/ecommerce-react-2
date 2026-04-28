@@ -9,21 +9,30 @@ function ListingPage({ category, cart, setCart }) {
   const [brandFilter, setBrandFilter] = useState('');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('5000');
+  const [appliedBrand, setAppliedBrand] = useState('');
+  const [appliedMin, setAppliedMin] = useState('');
+  const [appliedMax, setAppliedMax] = useState('5000');
   const [sortType, setSortType] = useState('low-to-high');
+  const applyFilters = () => {
+    setAppliedBrand(brandFilter);
+    setAppliedMin(minPrice);
+    setAppliedMax(maxPrice);
+  };
 
   let displayedProducts = allProducts;
-  if (brandFilter !== '') {
-    displayedProducts = displayedProducts.filter(p => p.brand === brandFilter);
+
+  if (appliedBrand !== '') {
+    displayedProducts = displayedProducts.filter(p => p.brand === appliedBrand);
   }
-  const min = parseFloat(minPrice);
-  const max = parseFloat(maxPrice);
+
+  const min = parseFloat(appliedMin);
+  const max = parseFloat(appliedMax);
   if (!isNaN(min)) {
     displayedProducts = displayedProducts.filter(p => p.price >= min);
   }
   if (!isNaN(max)) {
     displayedProducts = displayedProducts.filter(p => p.price <= max);
   }
-
   if (sortType === 'low-to-high') {
     displayedProducts = [...displayedProducts].sort((a, b) => a.price - b.price);
   } else if (sortType === 'high-to-low') {
@@ -38,7 +47,7 @@ function ListingPage({ category, cart, setCart }) {
         setMinPrice={setMinPrice}
         maxPrice={maxPrice}
         setMaxPrice={setMaxPrice}
-        applyFilters={() => {}}
+        applyFilters={applyFilters}
         category={category}
       />
       <main className={styles.content}>
@@ -73,5 +82,4 @@ function ListingPage({ category, cart, setCart }) {
     </div>
   );
 }
-
 export default ListingPage;

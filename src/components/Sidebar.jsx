@@ -1,8 +1,17 @@
 import styles from './Sidebar.module.css';
 import productsData from '../data/products/products';
 
-function Sidebar({ brandFilter, setBrandFilter, minPrice, setMinPrice, maxPrice, setMaxPrice, applyFilters, category }) {
-  const tvBrands = [...new Set(
+function Sidebar({
+  brandFilter,
+  setBrandFilter,
+  minPrice,
+  setMinPrice,
+  maxPrice,
+  setMaxPrice,
+  applyFilters,
+  category
+}) {
+  const brands = [...new Set(
     productsData
       .filter(p => p.category === (category || 'tv'))
       .map(p => p.brand)
@@ -20,7 +29,7 @@ function Sidebar({ brandFilter, setBrandFilter, minPrice, setMinPrice, maxPrice,
             onChange={(e) => setBrandFilter(e.target.value)}
           >
             <option value="">All Brands</option>
-            {tvBrands.map(brand => (
+            {brands.map(brand => (
               <option key={brand} value={brand}>{brand}</option>
             ))}
           </select>
@@ -30,14 +39,14 @@ function Sidebar({ brandFilter, setBrandFilter, minPrice, setMinPrice, maxPrice,
           <div className={styles.priceInputs}>
             <input
               type="number"
-              placeholder="0"
+              placeholder="Min"
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
             />
             <span className={styles.separator}>–</span>
             <input
               type="number"
-              placeholder="5000"
+              placeholder="Max"
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
             />
@@ -58,5 +67,4 @@ function Sidebar({ brandFilter, setBrandFilter, minPrice, setMinPrice, maxPrice,
     </aside>
   );
 }
-
 export default Sidebar;
