@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import productsData from '../data/products/products';
 import styles from './Cart.module.css';
+import { PAGE_TV } from '../constants';
 
 function Cart({ cart, setCart, setPageType }) {
   const cartItems = useMemo(() => {

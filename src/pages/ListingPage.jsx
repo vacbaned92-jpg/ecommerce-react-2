@@ -1,42 +1,43 @@
 import { useState } from 'react';
+import _ from 'lodash';
 import Sidebar from '../components/Sidebar';
 import ProductCard from '../components/ProductCard';
 import productsData from '../data/products/products';
 import styles from './ListingPage.module.css';
+import { DEFAULT_MIN_PRICE, DEFAULT_MAX_PRICE, DEFAULT_SORT } from '../constants';
 
 function ListingPage({ category, cart, setCart }) {
-  const allProducts = productsData.filter(p => p.category === category);
+  const allProducts = productsData.filter((p) => p.category === category);
   const [brandFilter, setBrandFilter] = useState('');
-  const [minPrice, setMinPrice] = useState('');
-  const [maxPrice, setMaxPrice] = useState('5000');
+  const [minPrice, setMinPrice] = useState(DEFAULT_MIN_PRICE);
+  const [maxPrice, setMaxPrice] = useState(DEFAULT_MAX_PRICE);
   const [appliedBrand, setAppliedBrand] = useState('');
-  const [appliedMin, setAppliedMin] = useState('');
-  const [appliedMax, setAppliedMax] = useState('5000');
-  const [sortType, setSortType] = useState('low-to-high');
+  const [appliedMin, setAppliedMin] = useState(DEFAULT_MIN_PRICE);
+  const [appliedMax, setAppliedMax] = useState(DEFAULT_MAX_PRICE);
+  const [sortType, setSortType] = useState(DEFAULT_SORT);
   const applyFilters = () => {
     setAppliedBrand(brandFilter);
     setAppliedMin(minPrice);
     setAppliedMax(maxPrice);
   };
-
   let displayedProducts = allProducts;
 
   if (appliedBrand !== '') {
-    displayedProducts = displayedProducts.filter(p => p.brand === appliedBrand);
+    displayedProducts = _.filter(displayedProducts, { brand: appliedBrand });
   }
 
   const min = parseFloat(appliedMin);
   const max = parseFloat(appliedMax);
   if (!isNaN(min)) {
-    displayedProducts = displayedProducts.filter(p => p.price >= min);
+    displayedProducts = _.filter(displayedProducts, (p) => p.price >= min);
   }
   if (!isNaN(max)) {
-    displayedProducts = displayedProducts.filter(p => p.price <= max);
+    displayedProducts = _.filter(displayedProducts, (p) => p.price <= max);
   }
   if (sortType === 'low-to-high') {
-    displayedProducts = [...displayedProducts].sort((a, b) => a.price - b.price);
+    displayedProducts = _.sortBy(displayedProducts, 'price');
   } else if (sortType === 'high-to-low') {
-    displayedProducts = [...displayedProducts].sort((a, b) => b.price - a.price);
+    displayedProducts = _.orderBy(displayedProducts, 'price', 'desc');
   }
   return (
     <div className={styles.mainLayout}>
@@ -69,7 +70,7 @@ function ListingPage({ category, cart, setCart }) {
           </div>
         </div>
         <div className={styles.productGrid}>
-          {displayedProducts.map(product => (
+          {displayedProducts.map((product) => (
             <ProductCard
               key={product.id}
               product={product}

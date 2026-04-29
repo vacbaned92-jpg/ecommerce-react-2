@@ -1,5 +1,10 @@
+import _ from 'lodash';
 import styles from './Sidebar.module.css';
 import productsData from '../data/products/products';
+import {
+  DEFAULT_MIN_PRICE,
+  DEFAULT_MAX_PRICE,
+} from '../constants';
 
 function Sidebar({
   brandFilter,
@@ -9,13 +14,13 @@ function Sidebar({
   maxPrice,
   setMaxPrice,
   applyFilters,
-  category
+  category,
 }) {
-  const brands = [...new Set(
-    productsData
-      .filter(p => p.category === (category || 'tv'))
-      .map(p => p.brand)
-  )];
+  const brands = _.flow(
+    (cat) => _.filter(productsData, { category: cat }),
+    (filtered) => _.map(filtered, 'brand'),
+    (mapped) => _.uniq(mapped)
+  )(category);
 
   return (
     <aside className={styles.sidebar}>
@@ -29,7 +34,7 @@ function Sidebar({
             onChange={(e) => setBrandFilter(e.target.value)}
           >
             <option value="">All Brands</option>
-            {brands.map(brand => (
+            {brands.map((brand) => (
               <option key={brand} value={brand}>{brand}</option>
             ))}
           </select>
@@ -67,4 +72,5 @@ function Sidebar({
     </aside>
   );
 }
+
 export default Sidebar;
